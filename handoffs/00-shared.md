@@ -57,7 +57,7 @@ See handoff 04. Visitors store nothing, and the site needs no accounts or sign-i
 - Lists show events from today onwards. Past events disappear.
 - Only published events appear. Regular Masses are never projected beyond what the site lists.
 - Times are shown in the form `7:00am`.
-- Events from the owner's weekly newsletter PDF (see handoff 04) show each Mass intention in the Mass row's note, as the newsletter prints it. They also show names and contact details that belong to a real event, such as a funeral or a booking email. Prayer lists, the list of the sick and memorial notices are left out, because they aren't events. The owner decided this on 8 November 2026.
+- Events from the owner's weekly newsletter PDF (see handoff 04) show each Mass intention in the Mass row's note, as the newsletter prints it. They also show names, contact details and addresses that belong to a real event, such as a funeral, a booking email or the host homes for Welcoming the Newborn King. The owner added addresses on 7 December 2026, with the instruction to keep all details. Prayer lists, the list of the sick and memorial notices are left out, because they aren't events. The owner decided this on 8 November 2026.
 - The scraper, if it's run again by hand, still leaves out intentions, names of the dead, birthdays and contact details, because fixed rules can't tell an event from a private notice.
 - If the source doesn't state something, the app says so ("Time to be confirmed") and never guesses a date. The owner may approve a worked-out date as a one-off, as with the Advent Thursdays in November 2026.
 - When a later newsletter changes an event's date, time or details, the existing event is updated, never listed twice.
