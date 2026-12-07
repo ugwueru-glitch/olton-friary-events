@@ -4,7 +4,9 @@ This part runs behind the scenes and has no screen.
 
 ## Job
 
-Every Monday, read the parish website, turn what it finds into a clean list of dated events, and update the live site with no manual steps.
+The site's events now come only from the weekly newsletter PDF the owner sends (see "The weekly newsletter PDF" below). On 7 December 2026 the owner switched off the Monday timer that ran the scraper, because the PDF is more reliable and the scraper read the parish website without being asked. The scraper and its tests stay in the repository. It can still be run by hand, from GitHub's Actions tab or with `npm run scrape`.
+
+The rest of this handoff describes the scraper as it was built: every Monday, read the parish website, turn what it finds into a clean list of dated events, and update the live site with no manual steps.
 
 ## Sources
 

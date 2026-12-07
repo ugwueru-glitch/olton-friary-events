@@ -1,8 +1,8 @@
 # Olton Friary Events
 
-A simple website showing upcoming church and social events at Olton Friary, kept up to date automatically from [oltonfriary.org.uk](https://www.oltonfriary.org.uk/).
+A simple website showing upcoming church and social events at Olton Friary, taken from the parish newsletter and [oltonfriary.org.uk](https://www.oltonfriary.org.uk/).
 
-**Status:** live at https://ugwueru-glitch.github.io/olton-friary-events/, published from `main`. The events come from the parish website, which a timer reads every Monday, and from the weekly newsletter PDF the owner sends. Ask the Parish Office before sharing the link publicly.
+**Status:** live at https://ugwueru-glitch.github.io/olton-friary-events/, published from `main`. The events come from the weekly newsletter PDF the owner sends. The automatic Monday read of the parish website was switched off on 7 December 2026. Ask the Parish Office before sharing the link publicly.
 
 ## What it does
 
@@ -10,7 +10,7 @@ A simple website showing upcoming church and social events at Olton Friary, kept
 - **Church Events:** Masses, Confessions, blessings, feasts and more, from today onwards.
 - **Social Events:** markets, concerts, fundraising nights and talks, from today onwards.
 - **Filter:** move through weeks or months that have events.
-- **Automatic updates:** the parish website is read every Monday.
+- **Weekly updates:** the owner sends each week's newsletter PDF, and its events are added by hand.
 
 ## What's here
 
@@ -22,8 +22,8 @@ A simple website showing upcoming church and social events at Olton Friary, kept
 | `list.js` | Draws a list and its Week/Month filter |
 | `data/events.json` | The events the lists show |
 | `data/newsletter-pdf.json` | Events read by hand from the weekly newsletter PDF |
-| `scraper/` | The program that reads the parish website, its tests and its test samples |
-| `.github/workflows/refresh.yml` | The timer that runs the scraper and publishes the result |
+| `scraper/` | The program that reads the parish website, its tests and test samples, and `npm run newsletter`, which adds the newsletter PDF's events |
+| `.github/workflows/refresh.yml` | Runs the scraper on GitHub. Its Monday timer is switched off, so it runs only when started by hand |
 | `handoffs/` | The specification: shared rules, one document per screen, the scraper, and decisions |
 | `mockups/` | The approved screens from the design canvas |
 | `assets/church-background.png` | The cleaned Home background, 932 × 462 pixels |

@@ -2,13 +2,13 @@
 
 ## Product rule
 
-Olton Friary Events is one simple place to see upcoming church and social events at Olton Friary, kept up to date automatically from the parish website.
+Olton Friary Events is one simple place to see upcoming church and social events at Olton Friary, kept up to date from the parish newsletter.
 
 It must stay simple: two buttons, two lists, one filter. It is not a parish website, a news feed, a booking system or a place to read the newsletter.
 
 ## Platform
 
-A public website that works on phones and computers. There is nothing to install. The final output is a live web link, refreshed automatically every Monday.
+A public website that works on phones and computers. There is nothing to install. The final output is a live web link, updated when the owner sends each week's newsletter PDF.
 
 ## Design tokens
 
@@ -58,7 +58,7 @@ See handoff 04. Visitors store nothing, and the site needs no accounts or sign-i
 - Only published events appear. Regular Masses are never projected beyond what the site lists.
 - Times are shown in the form `7:00am`.
 - Events from the owner's weekly newsletter PDF (see handoff 04) show each Mass intention in the Mass row's note, as the newsletter prints it. They also show names and contact details that belong to a real event, such as a funeral or a booking email. Prayer lists, the list of the sick and memorial notices are left out, because they aren't events. The owner decided this on 8 November 2026.
-- The automatic scraper still leaves out intentions, names of the dead, birthdays and contact details, because fixed rules can't tell an event from a private notice.
+- The scraper, if it's run again by hand, still leaves out intentions, names of the dead, birthdays and contact details, because fixed rules can't tell an event from a private notice.
 - If the source doesn't state something, the app says so ("Time to be confirmed") and never guesses a date. The owner may approve a worked-out date as a one-off, as with the Advent Thursdays in November 2026.
 - When a later newsletter changes an event's date, time or details, the existing event is updated, never listed twice.
 
