@@ -10,6 +10,7 @@ const MONTH_FIRST = new RegExp(`(?:\\b(${DAY_WORD})\\.?,?\\s+)?\\b(${MONTH_WORD}
 const FULL_WEEKDAY = /\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b/i;
 const OLD_DATE_DAYS = 90;
 const NO_TIME = 24 * 60;
+const LATEST_DIARY_TIME = 21 * 60;
 
 // Regular Mass slots, from the home page and the weekly diary. An entry with no
 // event name at one of these times is a Mass whose intention is all that is written.
@@ -59,6 +60,7 @@ function cleanLine(line) {
     .replace(/[–—]/g, '-')
     .replace(/\s+/g, ' ')
     .replace(/(\d)\s+(st|nd|rd|th)\b/g, '$1$2')
+    .replace(/(\d(?:st|nd|rd|th))(?=[A-Z])/g, '$1 ')
     .replace(/\b(\d{1,2})\s*\.\s*(\d{2})\b/g, '$1.$2')
     .trim();
 }
@@ -165,8 +167,14 @@ function diaryRange(lines) {
 function diaryHeading(line) {
   const dates = findDates(line);
   const date = dates[dates.length - 1];
-  if (dates.length !== 1 || date.end !== line.length) return null;
+  if (dates.length !== 1) return null;
   const before = line.slice(0, date.index).trim();
+  if (date.end !== line.length) {
+    // "Friday 11th December St.Damasus": a weekday heading with the feast after the date.
+    const after = line.slice(date.end).trim();
+    if (!date.weekday || before.split(' ').length > 2 || /\d/.test(after)) return null;
+    return { ...date, feast: [before && `${before} ${date.weekday}`, after].filter(Boolean).join(', ') };
+  }
   if (date.weekday) return { ...date, feast: before && `${before} ${date.weekday}` };
   const named = FULL_WEEKDAY.exec(before);
   return { ...date, weekday: named ? named[1] : undefined, feast: before };
@@ -187,6 +195,11 @@ function inferClock(rows) {
 
 function diaryRow(row, date, unread) {
   const time = formatMinutes(row.clock);
+  // Nothing in the diary runs this late, so a time like this means the day's rows were misread.
+  if (row.clock >= LATEST_DIARY_TIME) {
+    unread.push(`Weekly Diary, ${date}: an entry worked out as ${time}, which looks wrong`);
+    return null;
+  }
   const base = { date, time, category: 'church', source: 'newsletter-diary', sort: row.clock };
   if (/^mass\b/i.test(row.rest)) {
     return event({ ...base, title: 'Mass', icon: 'mass', note: /^mass\s*\(in church\)/i.test(row.rest) ? 'In church' : '' });
@@ -313,6 +326,10 @@ function parseMeditation(line, today, out) {
     }
     const resolved = resolveDate({ day: Number(m[2]), month }, today);
     if (resolved.error) out.unread.push(`Monday Meditation, ${m[2]} ${month}: ${resolved.error}`);
+    if (resolved.key && weekdayOf(resolved.key) !== 1) {
+      out.unread.push(`Monday Meditation, ${m[2]} ${month}: not a Monday`);
+      continue;
+    }
     if (resolved.key) out.events.push(event({ date: resolved.key, time, title: 'Monday Meditation', note: place ? place[1] : '', category: 'church', icon: '🕊️', source: 'newsletter' }));
   }
 }

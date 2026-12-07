@@ -10,13 +10,29 @@ const DATA_FILE = path.join(__dirname, '..', 'data', 'events.json');
 const NEWSLETTER_FILE = path.join(__dirname, '..', 'data', 'newsletter-pdf.json');
 const UNREAD_FILE = path.join(__dirname, 'unread.txt');
 const PAUSE_MS = 1000;
+const ATTEMPTS = 4;
+const RETRY_MS = 60000;
 const LINE_GAP = 2;
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The parish website sometimes refuses a connection from GitHub's computers,
+// so each page gets a few tries, further apart each time, before the run fails.
 async function fetchPage(url) {
-  const response = await fetch(url, { headers: { 'User-Agent': AGENT } });
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-  await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
-  return response;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, { headers: { 'User-Agent': AGENT } });
+      if (!response.ok) throw new Error(`answered ${response.status}`);
+      await wait(PAUSE_MS);
+      return response;
+    } catch (error) {
+      const cause = error.cause ? ` (${error.cause.code || error.cause.message})` : '';
+      const reason = `${error.message}${cause}`;
+      if (attempt === ATTEMPTS) throw new Error(`${url} ${reason}`);
+      console.log(`Try ${attempt} at ${url} failed: ${reason}. Trying again.`);
+      await wait(RETRY_MS * attempt);
+    }
+  }
 }
 
 async function fetchHtml(pagePath) {

@@ -67,6 +67,13 @@ Wrong dates are worse than missing ones, because people could turn up at the wro
 3. Never publish a failed or partial run.
 4. Send the owner an automatic email when a run fails, or when it finds lines it couldn't read. The hosting service's own free notifications are used for this.
 
+Added on 7 December 2026, after wrong times reached the live site from 30 November to 2 December:
+
+- A diary heading can carry a feast after the date, as in "Friday 11th December St.Damasus". Missing these merged two days' rows.
+- A diary time worked out as 9pm or later is reported, never published.
+- A Monday Meditation date that isn't a Monday is reported, never published.
+- The parish website sometimes refuses GitHub's connection, which failed the runs on 16 and 23 November and 7 December. Each page now gets four tries, waiting 1, 2 and 3 minutes between them.
+
 ## The weekly newsletter PDF
 
 The full newsletter reaches the owner as a PDF on WhatsApp. It has more detail than the website, so the owner sends it in chat each week, and its events are read by hand. They go into `data/newsletter-pdf.json`, with its feasts and a line naming the newsletter. `npm run newsletter` adds them to `data/events.json`. The Monday refresh adds them too, every time it runs.

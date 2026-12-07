@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { applyNewsletterPdf, buildData, cleanLine, htmlToLines, resolveDate } = require('./parse');
+const { applyNewsletterPdf, buildData, cleanLine, htmlToLines, parseDiary, parseNotices, resolveDate } = require('./parse');
 
 const samples = path.join(__dirname, 'samples');
 const readLines = (name) => fs.readFileSync(path.join(samples, name), 'utf8').split(/\r?\n/).filter(Boolean);
@@ -174,4 +174,35 @@ test('a sentence that only mentions an event never gives it a date', () => {
   const { data, unread } = build({ newsletter: extra });
   assert.ok(!data.events.some((e) => e.date === '2026-11-23'));
   assert.equal(unread.length, 1);
+});
+
+test('a day heading with a feast after the date starts a new day', () => {
+  const lines = [
+    'Weekly Diary', '6th December - 13th December 2026', 'Second Sunday of Advent 6th December',
+    '9.00 Mass Sample Name', '6.00 Mass Sample Name',
+    'Thursday 10th December', '7.00 Mass Sample Name', '10.15 Mass Sample Name', '7.00pm Advent Reflection',
+    'Friday 11th December St.Damasus', '7.00 Mass Sample Name', '10.15 Mass Sample Name',
+    'Saturday 12thDecember Our Lady of Guadelupe', '9.30 Confessions', '10.15 Sample Name', 'Notices'
+  ];
+  const diary = parseDiary(lines.map(cleanLine), '2026-12-06');
+  const on = (date) => diary.events.filter((e) => e.date === date).map((e) => `${e.time} ${e.title}`);
+  assert.deepEqual(on('2026-12-11'), ['7:00am Mass', '10:15am Mass']);
+  assert.deepEqual(on('2026-12-12'), ['9:30am Confessions', '10:15am Mass']);
+  assert.equal(diary.feasts['2026-12-11'], 'St.Damasus');
+  assert.ok(!diary.events.some((e) => /pm$/.test(e.time) && Number(e.time.split(':')[0]) >= 9 && Number(e.time.split(':')[0]) !== 12));
+});
+
+test('a diary time that works out after 9pm is reported, never published', () => {
+  const lines = ['Weekly Diary', '6th December - 13th December 2026', 'Thursday 10th December',
+    '7.00 Mass Sample Name', '7.00pm Advent Reflection', '9.30 Confessions', 'Notices'];
+  const diary = parseDiary(lines.map(cleanLine), '2026-12-06');
+  assert.ok(!diary.events.some((e) => e.title === 'Confessions'));
+  assert.ok(diary.unread.some((line) => /looks wrong/.test(line)));
+});
+
+test('Monday Meditation dates that aren\'t Mondays are reported', () => {
+  const lines = ['Notices', 'MONDAY MEDITATION AT HOLY SOULS: 1pm in Parish Meeting Room, Jan 11 & 2; Feb 8', 'REGULAR ACTIVITIES IN OUR PARISH HALL'];
+  const out = parseNotices(lines, '2026-12-07', { dates: [], feasts: {}, events: [] });
+  assert.deepEqual(out.events.map((e) => e.date), ['2027-01-11', '2027-02-08']);
+  assert.match(out.unread.join(), /not a Monday/);
 });
